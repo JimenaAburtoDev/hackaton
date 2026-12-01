@@ -4,30 +4,18 @@
    Para el examen: renombra categoria/producto y sus columnas.
    ============================================================ */
 
-IF DB_ID(N'evaluacion') IS NULL
-    CREATE DATABASE evaluacion;
-GO
-
-/* ---------- ELIMINACION DE OBJETOS EXISTENTES ---------- */
-/* Se ejecuta dentro de la base evaluacion sin utilizar USE. */
-EXEC evaluacion.sys.sp_executesql N'
-IF OBJECT_ID(N''dbo.vw_producto_detalle'', N''V'') IS NOT NULL
-    DROP VIEW dbo.vw_producto_detalle;
-
-IF OBJECT_ID(N''dbo.producto'', N''U'') IS NOT NULL
-    DROP TABLE dbo.producto;
-
-IF OBJECT_ID(N''dbo.categoria'', N''U'') IS NOT NULL
-    DROP TABLE dbo.categoria;
-';
+IF DB_ID(N'SistemaGestion') IS NULL
+    CREATE DATABASE SistemaGestion;
 GO
 
 /* ---------- TABLA MAESTRA ---------- */
 EXEC evaluacion.sys.sp_executesql N'
-CREATE TABLE dbo.categoria (
-    id_categoria INT IDENTITY(1,1) NOT NULL,
-    nombre       VARCHAR(100) NOT NULL,
-    estado       BIT NOT NULL
+CREATE TABLE dbo.user (
+    id_user INT IDENTITY(1,1) NOT NULL,
+    username       VARCHAR(100) NOT NULL,
+    password     BIT NOT NULL
+    status
+
         CONSTRAINT df_categoria_estado DEFAULT 1,
     CONSTRAINT pk_categoria PRIMARY KEY (id_categoria),
     CONSTRAINT uq_categoria_nombre UNIQUE (nombre)
