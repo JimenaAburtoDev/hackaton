@@ -1,0 +1,59 @@
+# Para probar TODO en local (una sola maquina): docker compose up --build
+# Frontend: http://localhost  |  Swagger: http://localhost:8080/swagger-ui.html
+# (la carpeta del front debe llamarse "frontend", ver README)
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: hackathon-db
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Hackathon2026"
+    ports:
+      - "1433:1433"
+    volumes:
+      - dbdata:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P $$MSSQL_SA_PASSWORD -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  db-init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./db/script.sql:/script.sql:ro
+    entrypoint: ["/opt/mssql-tools18/bin/sqlcmd", "-C", "-S", "db", "-U", "sa", "-P", "Hackathon2026", "-i", "/script.sql"]
+    restart: "no"
+
+  backend:
+    build: ./backend
+    container_name: hackathon-backend
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    environment:
+      DB_HOST: db
+      DB_PORT: "1433"
+      DB_NAME: hackathon_db
+      DB_USER: sa
+      DB_PASSWORD: Hackathon2026
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build: ./frontend
+    container_name: hackathon-frontend
+    depends_on:
+      - backend
+    environment:
+      BACKEND_HOST: backend
+      BACKEND_PORT: "8080"
+    ports:
+      - "80:80"
+
+volumes:
+  dbdata:
