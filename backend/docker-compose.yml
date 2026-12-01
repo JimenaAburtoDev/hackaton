@@ -1,0 +1,14 @@
+# Instancia EC2 #2 (backend)
+services:
+  backend:
+    build: .
+    container_name: backend
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      DB_HOST: ${DB_HOST:?Define DB_HOST con la IP privada de la EC2 de BD}
+      DB_PORT: ${DB_PORT:-1433}
+      DB_NAME: ${DB_NAME:-evaluacion}
+      DB_USER: ${DB_USER:-sa}
+      DB_PASS: ${DB_PASS:-Eval#Passw0rd2025}

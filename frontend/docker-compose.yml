@@ -1,0 +1,10 @@
+# Instancia EC2 #1 (frontend). BACKEND_URL = IP privada de la EC2 del backend (ej. http://10.0.0.20:8080)
+services:
+  frontend:
+    build: .
+    container_name: frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    environment:
+      BACKEND_URL: "${BACKEND_URL:?Define BACKEND_URL en el archivo .env}"
